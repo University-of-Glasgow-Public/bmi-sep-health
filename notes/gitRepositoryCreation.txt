@@ -1,0 +1,25 @@
+# The commands that were used to create this git repository
+# D Campbell
+
+
+
+git init
+
+# If core.autocrlf is set to false, no line-ending conversion is ever performed, so text files are checked in as-is.
+# https://stackoverflow.com/questions/1967370/git-replacing-lf-with-crlf/1967986#1967986
+git config --global core.autocrlf false
+
+# add the code
+git add code/*R
+git add code/*Rmd
+git add code/INSTR*txt
+
+# add the config
+git add auxiliary/*csv
+git add README.md
+git add LICENSE.md
+
+git add .gitignore
+
+git add -f analyses/.gitkeep
+

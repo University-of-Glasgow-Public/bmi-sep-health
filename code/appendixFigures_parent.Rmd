@@ -1,0 +1,325 @@
+---
+title: "Appendix Figures"
+author: "Desmond Campbell"
+output: word_document
+date: "`r Sys.Date()`"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+suppressWarnings(library(knitr))
+#suppressWarnings(library(rsvg)) # for rsvg_png()
+
+# tells knitr where to look for relative paths inside knitr chunks
+# so telling it relative to the R working dir
+# default would be relative to the .Rmd file dir
+knitr::opts_knit$set(root.dir = getwd())
+
+# get mappings 
+sDirAuxiliary <- "../auxiliary"
+sFileMapShortLong <- file.path( sDirAuxiliary, "mapShortLong.csv")
+fnRep("read mapping from file -", sFileMapShortLong)
+dfMapShortLong <- read.csv( sFileMapShortLong )
+
+# specify disorders
+vscOutcome <- c(
+ "earliestDiag_Diabetes"
+,"earliestDiag_NonAlcoholicFattyLiverDisease"
+,"earliestDiag_Osteoarthritis"
+,"earliestDiag_UrinaryStressIncontinence"
+,"earliestDiag_SleepApnoea"
+,"earliestDiag_EssentialHypertension"
+,"earliestDiag_Pancreatitis"
+,"earliestDiag_Gout"
+)
+dfOutcome <- data.frame(
+  sCol=sort(vscOutcome)
+)
+dfOutcome$long <- sub( "^earliestDiag_", "", dfOutcome$sCol )
+dfOutcome$short <- fnMapShortToLong( dfMapShortLong, dfOutcome$sCol )
+dfOutcome
+```
+
+### Motivation
+This document is part of an appendix to 
+
+- Evidence from a cohort study on whether socio-economic position moderates health risks for those living with obesity
+- Desmond D Campbell, Rachel M Thomson, Jana J Anderson, Anna Pearce, Naveed Sattar, S Vittal Katikireddi
+
+This document provides the Figures section for the master appendix.
+It should be copy and pasted into the mater appendix (supplement 1).
+
+
+# Figures
+
+## eFigure 1
+Continuous adiposity measures, distributions and inter-correlation (based on a random draw of 10,000 participants).
+```{r out.width='110%', echo=FALSE}
+
+# specify plot file to include in doc
+sFilePlot <- "pairsPlot.adiposity.png"
+sDirPlot <- "../analyses"
+sPathPlot <- file.path( sDirPlot, sFilePlot)
+if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+
+# create a .png version of the image and save to file
+#sPathPlotPng <- sub( "\\.svg$",".png", sPathPlot)
+#rsvg::rsvg_png( svg = sPathPlot, file = sPathPlotPng, width = 3000 )
+# get markdown
+#knitr::include_graphics( sPathPlotPng, rel_path=F, dpi=NA )
+
+# get markdown
+knitr::include_graphics( sPathPlot, rel_path=F, dpi=NA )
+```
+```{r eval='TRUE', echo=FALSE, results='asis'}
+cat('\n<br>\n')
+```
+  
+
+## eFigure 2
+Empirical cumulative mass function plots for hypertension diagnosis date for the three UK mainland countries (only shown from 2015 on).
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+# here loop implementation in markdown is based on invocation of a child rmd file
+# See - https://allican.be/blog/2016/02/07/rmarkdown_loops_and_knitr.html
+vOut <- NULL
+vsCountry <- c("England","Scotland","Wales")
+for( sCountry in vsCountry ){
+  print(sCountry)
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste("dateCmf.earliestDiag_EssentialHypertension",sCountry,"png", sep=".")
+  sDirPlot <- "../analyses"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  #sPathPlot <- here::here( sPathPlot )
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+  
+  # get markdown
+  shOutcome <- sCountry # the child rmd file expects the loop variable to be called shOutcome
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('appendixFigures_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+  
+
+## eFigure 3
+Hazard ratio estimates for adiposity-SEP strata as estimated by adjusted survival analyses.
+
+For each disease: rows = SEP measures, columns = adiposity measures.
+For each plot: X axis - hazard ratio, y axis - SEP category, colour - adiposity category.
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+vOut <- NULL
+for( rr in seq_len(nrow(dfOutcome))){
+  shOutcome <- dfOutcome$short[rr]
+  print(shOutcome)
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste("barplot",shOutcome,"png", sep=".")
+  sDirPlot <- "../analyses/All/implicated/survival/adjusted"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+  
+  # get markdown
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('appendixFigures_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+  
+
+## eFigure 4
+Comparison of adjusted and unadjusted Cox regression hazard ratio estimates for key adiposity - SEP strata.
+
+For each disease: columns = principal adiposity-SEP strata of interest.
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+vOut <- NULL
+for( rr in seq_len(nrow(dfOutcome))){
+  shOutcome <- dfOutcome$short[rr]
+  print(shOutcome)
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste( paste0("compareStratumHRs_adjusted_unadjusted_",shOutcome),"png", sep=".")
+  sDirPlot <- "../analyses/All/implicated/survival"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+  
+  # get markdown
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('appendixFigures_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+  
+
+## eFigure 5
+Additive hazard models derived from adjusted survival analyses.
+
+For each disease: rows = adiposity measures, columns = SEP measures. 
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+vOut <- NULL
+for( rr in seq_len(nrow(dfOutcome))){
+  shOutcome <- dfOutcome$short[rr]
+  print(shOutcome)
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste("stackedBarplot.additive",dfOutcome$long[rr],"png", sep=".")
+  sDirPlot <- "../analyses/All/implicated/survival/adjusted"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+  
+  # get markdown
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('appendixFigures_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+  
+
+## eFigure 6
+Multiplicative hazard models derived from adjusted survival analyses.
+
+For each disease: rows = adiposity measures, columns = SEP measures. 
+The reference component (normal adiposity, high SEP) is omitted.
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+vOut <- NULL
+for( rr in seq_len(nrow(dfOutcome))){
+  shOutcome <- dfOutcome$short[rr]
+  print(shOutcome)
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste("groupedBarplot.multiplicative",dfOutcome$long[rr],"png", sep=".")
+  sDirPlot <- "../analyses/All/implicated/survival/adjusted"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+  
+  # get markdown
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('appendixFigures_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+
+
+## eFigure 7
+Comparison of adjusted estimates from logistic models versus survival models.
+
+For each disease: columns = principal adiposity-SEP strata of interest. 
+Axes: x-axis - survival results, y-axis - logistic results.
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+vOut <- NULL
+for( rr in seq_len(nrow(dfOutcome))){
+  shOutcome <- dfOutcome$short[rr]
+  print(shOutcome)
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste( paste0("compareStratumHRs_Survival_Logistic_",shOutcome),"png", sep=".")
+  sDirPlot <- "../analyses/All/implicated"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+  
+  # get markdown
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('appendixFigures_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+  
+
+## eFigure 8
+Comparison of additive models derived from adjusted logistic models against those of corresponding adjusted survival models.
+
+For each disease: columns = components of the additive model (i) reference, (ii) obesity main effect, (iii) low SEP main effect, (iv) RERI. 
+Axes: x-axis - survival results, y-axis - logistic results.
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+vOut <- NULL
+for( rr in seq_len(nrow(dfOutcome))){
+  shOutcome <- dfOutcome$short[rr]
+  print(shOutcome)
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste( paste0("compareAdditiveModels_Survival_Logistic_",shOutcome),"png", sep=".")
+  sDirPlot <- "../analyses/All/implicated"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+  
+  # get markdown
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('appendixFigures_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+  
+
+## eFigure 9
+Additive hazard models for Injury, an outcome not associating with obesity (derived from adjusted survival analyses).
+
+Rows = adiposity measures, columns = SEP measures.
+```{r out.width='110%', echo=FALSE}
+
+# specify plot file to include in doc
+sFilePlot <- "stackedBarplot.additive.Injury.png"
+sDirPlot <- "../analyses/All/neutral/survival/adjusted"
+sPathPlot <- file.path( sDirPlot, sFilePlot)
+if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+
+# get markdown
+knitr::asis_output(paste("\n###","Injury","\n"))
+knitr::include_graphics( sPathPlot, rel_path=F, dpi=NA )
+```
+```{r eval='TRUE', echo=FALSE, results='asis'}
+cat('\n<br>\n')
+```
+
+
+## eFigure 10
+Comparison of hazard ratios for key adiposity-SEP strata as estimated by sex-stratified adjusted survival models.
+
+Columns = principal adiposity-SEP strata of interest. 
+Axes: x-axis - Male only dataset results, y-axis - Female only dataset results.
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+vOut <- NULL
+for( rr in seq_len(nrow(dfOutcome))){
+  shOutcome <- dfOutcome$short[rr]
+  print(shOutcome)
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste( paste0("compareStratumHRs_Male_Female_",shOutcome),"png", sep=".")
+  sDirPlot <- "../analyses"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+  
+  # get markdown
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('appendixFigures_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+
+  
+## eFigure 11
+Comparison of additive hazard models derived from the sex-stratified adjusted survival models.
+
+Columns = components of the additive model (i) reference, (ii) obesity main effect, (iii) low SEP main effect, (iv) RERI. 
+Axes: x-axis - Male only dataset results, y-axis - Female only dataset results.
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+vOut <- NULL
+for( rr in seq_len(nrow(dfOutcome))){
+  shOutcome <- dfOutcome$short[rr]
+  print(shOutcome)
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste( paste0("compareAdditiveModels_Male_Female_",shOutcome),"png", sep=".")
+  sDirPlot <- "../analyses"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+  
+  # get markdown
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('appendixFigures_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+
+  
+

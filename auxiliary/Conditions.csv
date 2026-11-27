@@ -1,0 +1,18 @@
+condition_long,diagnosis_icd10,diagnosis_regExp_icd10,diagnosis_icd9,diagnosis_regExp_icd9,exclusion_regExp_icd10,exclusion_regExp_icd9,diagnosis_regExp_coding6,exclusion_regExp_coding6,comment,bKeep,disorderType
+# based on email discussion with Naveed Mar 20,,,,,,,,,,,
+#,,,,,,,,,,,
+# definite,,,,,,,,,,,
+Diabetes,E10-E14,E1[0-4],250,250,,,1220|1222|1223,,,T,implicated
+Non-alcoholic fatty liver disease,K75.8 and K76,K758|K76,571.8,5718,E244|F10|G312|G621|G721|I426|K292|K70|K852|K860,291|2911|2912|2913|2915|2918|2919|303|3039|3050|3575|4255|5353|5710|5711|5712|5713|(571[0-3]),1136|1158,1604,from https://www.cdc.gov/alcohol/ardi/alcohol-related-icd-codes.html,F,implicated
+Osteoarthritis,M15-19,M1[5-9],715,715,,,1465,,,F,implicated
+Urinary stress incontinence,N39.3,N393,6256,6256,,,1202,,,F,implicated
+#,,,,,,,,,,,implicated
+# possible,,,,,,,,,,,implicated
+Sleep apnoea,G47.3,G473,7805,7805,,,1123,,,F,implicated
+Essential hypertension,I10,I10,401,401,,,1065|1072,,,F,implicated
+Pancreatitis,K85,K85|K86,5770|5771,5770|5771,E244|F10|G312|G621|G721|I426|K292|K70|K852|K860,291|2911|2912|2913|2915|2918|2919|303|3039|3050|3575|4255|5353|5710|5711|5712|5713|(571[0-3]),1136|1165,1604,,F,implicated
+Gout,M10,M10,274,274,E244|F10|G312|G621|G721|I426|K292|K70|K852|K860,291|2911|2912|2913|2915|2918|2919|303|3039|3050|3575|4255|5353|5710|5711|5712|5713|(571[0-3]),1466,1604,,F,implicated
+# Back pain,M54,M54,,,,,,,,,implicated
+#,,,,,,,,,,,
+Injury,,(S[0-9])|(T[012])|(T3[0-5]),,(8[0-9])|(90[0-4])|(9[1-5]),,,,,,F,neutral
+#Chronic obstructive bronchitis,,J43|J44|J47,,491|492|494,,,1113|1114,,,F,neutral

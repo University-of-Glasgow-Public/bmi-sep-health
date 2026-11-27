@@ -1,0 +1,482 @@
+#### INSTRUCTIONS ##############################
+#
+# This file contains instructions for doing all the analyses of the paper
+# 
+# - Evidence from a cohort study on whether socio-economic position moderates health risks for those living with obesity
+# - Desmond D Campbell, Rachel M Thomson, Jana J Anderson, Anna Pearce, Naveed Sattar, S Vittal Katikireddi
+#
+# To do the analyses, copy and paste the below blocks of bash instructions to a bash command line interface (CLI).
+# I used cygwin as my CLI.
+#
+# D Campbell
+# desmond.campbell@glasgow.ac.uk
+# 24 Nov 26
+#
+################################################
+
+
+
+
+#### root project dir ##########################
+
+export PROJECT_ROOT="Z:/Projects/Biobank Work Study S00101/Desmond/BmiSesHealth/BmiSepHealth"
+echo "$PROJECT_ROOT"
+
+# root directory
+cd "$PROJECT_ROOT"
+
+# create analyses directory
+mkdir -p analyses
+
+
+
+
+#### create base datasets ###############################
+
+# code is run from within the analyses directory or below
+cd "$PROJECT_ROOT/analyses"
+
+# read the original UKB dataset and create the baseline dataset for all subsequent analyses
+# the main output is - analyses/dfPheno.rds
+# NB 
+# I don't know if this runs from the command line. I only ever ran it from within RStudio.
+#
+../code/healthObesitySepModeration.R "../auxiliary/Conditions.10oct26.csv" 2>&1 | tee healthObesitySepModeration.log
+
+
+
+# creates sex stratified baseline datasets
+../code/createSexSpecificDatasets.R 2>&1 | tee createSexSpecificDatasets.log
+
+
+
+# make dir for each dataset
+cd "$PROJECT_ROOT/analyses"
+mkdir All Male Female
+
+# put appropriate dataset in each directory
+mv dfPheno.rds All
+mv dfPheno_Male.rds Male/dfPheno.rds
+mv dfPheno_Female.rds Female/dfPheno.rds
+
+
+
+# AAAA 1
+#### All (i.e. men and women) #####################################
+#### implicated disorders (i.e. obesity related) ##################
+#### survival #####################################################
+#### adjusted for covariates ######################################
+###################################################################
+
+cd "${PROJECT_ROOT}/analyses/All"
+
+mkdir -p implicated/survival/adjusted
+cd "${PROJECT_ROOT}/analyses/All/implicated/survival/adjusted"
+
+# run survival analyses
+"${PROJECT_ROOT}/code/doSurvivalAnalysis.R" ../../../dfPheno.rds "." \
+    "age_when_attended_assessment_centre_f21003_0_0,assessmentCentre,fEthnic,year_of_attending_assessment_centre" "sex_f31_0_0" \
+    "${PROJECT_ROOT}/auxiliary/Conditions.10oct26.csv" "implicated" 2>&1 | tee doSurvivalAnalysis.log
+
+# calc counts for strobe table
+"${PROJECT_ROOT}/code/doStrobeTable.R" . 2>&1 | tee doStrobeTable.log
+
+# prop hazards assumption assessment
+#"${PROJECT_ROOT}/code/doPropHazardTest.R" . 2>&1 | tee doPropHazardTest.log
+
+# creates log minus log plots
+"${PROJECT_ROOT}/code/doLogMinusLogPlot.R" . 2>&1 | tee doLogMinusLogPlot.log
+
+# creates regression spreadsheet
+"${PROJECT_ROOT}/code/writeRegressionSpreadsheet.R" . 2>&1 | tee writeRegressionSpreadsheet.log
+
+# create barplots of stratum HR from survival analyses fits
+"${PROJECT_ROOT}/code/doMultiBarPlot.R" . 2>&1 | tee doMultiBarPlot.log
+
+# create stacked bar plots of additive model components
+"${PROJECT_ROOT}/code/doMultiStackedBarPlot.R" . 2>&1 | tee doMultiStackedBarPlot.log
+
+# create grouped bar plots of multiplicative model components
+"${PROJECT_ROOT}/code/doMultiGroupedBarPlot.R" . 2>&1 | tee doMultiGroupedBarPlot.log
+
+# create stacked bar plots of additive model components across contrasts
+"${PROJECT_ROOT}/code/doMultiStackedBarPlotAcrossContrasts.R" . 2>&1 | tee doMultiStackedBarPlotAcrossContrasts.log
+
+
+
+# check whether programs completed successfully
+tail -n1 *log
+
+# log in log files for problems
+egrep -ni "error|warning|fail" *log | egrep -v "During startup - Warning message:|Setting LC_CTYPE=en_US.UTF-8 failed|Use the conflicted package|std.error.concordance"
+
+
+
+
+# AAAA 2
+#### All (i.e. men and women) #####################################
+#### Survival #####################################################
+#### neutral disorders ############################################
+#### adjusted for covariates ######################################
+###################################################################
+
+cd "${PROJECT_ROOT}/analyses/All"
+
+mkdir -p neutral/survival/adjusted
+cd "${PROJECT_ROOT}/analyses/All/neutral/survival/adjusted"
+
+# run survival analyses
+"${PROJECT_ROOT}/code/doSurvivalAnalysis.R" ../../../dfPheno.rds "." \
+    "age_when_attended_assessment_centre_f21003_0_0,assessmentCentre,fEthnic,year_of_attending_assessment_centre" "sex_f31_0_0" \
+    "${PROJECT_ROOT}/auxiliary/Conditions.10oct26.csv" "neutral" 2>&1 | tee doSurvivalAnalysis.log
+
+# calc counts for strobe table
+"${PROJECT_ROOT}/code/doStrobeTable.R" . 2>&1 | tee doStrobeTable.log
+
+# prop hazards assumption assessment
+#"${PROJECT_ROOT}/code/doPropHazardTest.R" . 2>&1 | tee doPropHazardTest.log
+
+# creates log minus log plots
+"${PROJECT_ROOT}/code/doLogMinusLogPlot.R" . 2>&1 | tee doLogMinusLogPlot.log
+
+# creates regression spreadsheet
+"${PROJECT_ROOT}/code/writeRegressionSpreadsheet.R" . 2>&1 | tee writeRegressionSpreadsheet.log
+
+# create barplots of stratum HR from survival analyses fits
+"${PROJECT_ROOT}/code/doMultiBarPlot.R" . 2>&1 | tee doMultiBarPlot.log
+
+# create stacked bar plots of additive model components
+"${PROJECT_ROOT}/code/doMultiStackedBarPlot.R" . 2>&1 | tee doMultiStackedBarPlot.log
+
+# create grouped bar plots of multiplicative model components
+"${PROJECT_ROOT}/code/doMultiGroupedBarPlot.R" . 2>&1 | tee doMultiGroupedBarPlot.log
+
+# create stacked bar plots of additive model components across contrasts
+"${PROJECT_ROOT}/code/doMultiStackedBarPlotAcrossContrasts.R" . 2>&1 | tee doMultiStackedBarPlotAcrossContrasts.log
+
+
+
+# check whether programs completed successfully
+tail -n1 *log
+
+# log in log files for problems
+egrep -ni "error|warning|fail" *log | egrep -v "During startup - Warning message:|Setting LC_CTYPE=en_US.UTF-8 failed|Use the conflicted package|std.error.concordance"
+
+
+
+
+# AAAA 3
+#### All (i.e. men and women) #####################################
+#### implicated disorders #########################################
+#### survival #####################################################
+#### unadjusted for covariates ####################################
+###################################################################
+
+cd "${PROJECT_ROOT}/analyses/All"
+
+mkdir -p implicated/survival/unadjusted
+cd "${PROJECT_ROOT}/analyses/All/implicated/survival/unadjusted"
+
+# run survival analyses
+"${PROJECT_ROOT}/code/doSurvivalAnalysis.R" ../../../dfPheno.rds "." \
+    "" "" \
+    "${PROJECT_ROOT}/auxiliary/Conditions.10oct26.csv" "implicated" 2>&1 | tee doSurvivalAnalysis.log
+
+# calc counts for strobe table
+"${PROJECT_ROOT}/code/doStrobeTable.R" . 2>&1 | tee doStrobeTable.log
+
+# prop hazards assumption assessment
+#"${PROJECT_ROOT}/code/doPropHazardTest.R" . 2>&1 | tee doPropHazardTest.log
+
+# creates log minus log plots
+"${PROJECT_ROOT}/code/doLogMinusLogPlot.R" . 2>&1 | tee doLogMinusLogPlot.log
+
+# creates regression spreadsheet
+"${PROJECT_ROOT}/code/writeRegressionSpreadsheet.R" . 2>&1 | tee writeRegressionSpreadsheet.log
+
+# create barplots of stratum HR from survival analyses fits
+"${PROJECT_ROOT}/code/doMultiBarPlot.R" . 2>&1 | tee doMultiBarPlot.log
+
+# create stacked bar plots of additive model components
+"${PROJECT_ROOT}/code/doMultiStackedBarPlot.R" . 2>&1 | tee doMultiStackedBarPlot.log
+
+# create grouped bar plots of multiplicative model components
+"${PROJECT_ROOT}/code/doMultiGroupedBarPlot.R" . 2>&1 | tee doMultiGroupedBarPlot.log
+
+# create stacked bar plots of additive model components across contrasts
+"${PROJECT_ROOT}/code/doMultiStackedBarPlotAcrossContrasts.R" . 2>&1 | tee doMultiStackedBarPlotAcrossContrasts.log
+
+
+
+# check whether programs completed successfully
+tail -n1 *log
+
+# log in log files for problems
+egrep -ni "error|warning|fail" *log | egrep -v "During startup - Warning message:|Setting LC_CTYPE=en_US.UTF-8 failed|Use the conflicted package|std.error.concordance"
+
+
+
+
+# AAAA 4
+#### All (i.e. men and women) #####################################
+#### implicated disorders #########################################
+#### logistic #####################################################
+#### adjusted for covariates ######################################
+###################################################################
+
+cd "${PROJECT_ROOT}/analyses/All"
+
+mkdir -p implicated/logistic/adjusted
+cd "${PROJECT_ROOT}/analyses/All/implicated/logistic/adjusted"
+
+# run regressions based on dfPheno
+# creates analyses/logistic
+"${PROJECT_ROOT}/code/doLogisticAnalysis.R" ../../../dfPheno.rds "." \
+    "age_when_attended_assessment_centre_f21003_0_0,assessmentCentre,fEthnic,year_of_attending_assessment_centre,sex_f31_0_0" \
+    "${PROJECT_ROOT}/auxiliary/Conditions.10oct26.csv" "implicated" 2>&1 | tee doLogisticAnalysis.log
+
+# calc counts for strobe table
+"${PROJECT_ROOT}/code/doStrobeTable.R" . 2>&1 | tee doStrobeTable.log
+
+# XXXX assumption assessment
+
+# creates regression spreadsheet
+"${PROJECT_ROOT}/code/writeLogisticSpreadsheet.R" . 2>&1 | tee writeLogisticSpreadsheet.log
+
+# create barplots of stratum HR from logistic analyses fits
+"${PROJECT_ROOT}/code/doMultiBarPlot.R" . 2>&1 | tee doMultiBarPlot.log
+
+# create stacked bar plots of additive model components
+"${PROJECT_ROOT}/code/doMultiStackedBarPlot.R" . 2>&1 | tee doMultiStackedBarPlot.log
+
+# create grouped bar plots of multiplicative model components
+"${PROJECT_ROOT}/code/doMultiGroupedBarPlot.R" . 2>&1 | tee doMultiGroupedBarPlot.log
+
+# create stacked bar plots of additive model components across contrasts
+"${PROJECT_ROOT}/code/doMultiStackedBarPlotAcrossContrasts.R" . 2>&1 | tee doMultiStackedBarPlotAcrossContrasts.log
+
+
+
+# check whether programs completed successfully
+tail -n1 *log
+
+# log in log files for problems
+egrep -ni "error|warning|fail" *log | egrep -v "During startup - Warning message:|Setting LC_CTYPE=en_US.UTF-8 failed|Use the conflicted package|std.error.concordance"
+
+# there is a problem causing the doStrobeTable.R to fail
+
+
+
+
+# AAAA 5
+#### Male #########################################################
+#### implicated disorders #########################################
+#### survival #####################################################
+#### adjusted for covariates ######################################
+###################################################################
+
+cd "${PROJECT_ROOT}/analyses/Male"
+
+mkdir -p implicated/survival/adjusted
+cd "${PROJECT_ROOT}/analyses/Male/implicated/survival/adjusted"
+
+# run survival analyses
+"${PROJECT_ROOT}/code/doSurvivalAnalysis.R" ../../../dfPheno.rds "." \
+    "age_when_attended_assessment_centre_f21003_0_0,assessmentCentre,fEthnic,year_of_attending_assessment_centre" "" \
+    "${PROJECT_ROOT}/auxiliary/Conditions.10oct26.csv" "implicated" 2>&1 | tee doSurvivalAnalysis.log
+
+# calc counts for strobe table
+"${PROJECT_ROOT}/code/doStrobeTable.R" . 2>&1 | tee doStrobeTable.log
+
+# prop hazards assumption assessment
+#"${PROJECT_ROOT}/code/doPropHazardTest.R" . 2>&1 | tee doPropHazardTest.log
+
+# creates log minus log plots
+"${PROJECT_ROOT}/code/doLogMinusLogPlot.R" . 2>&1 | tee doLogMinusLogPlot.log
+
+# creates regression spreadsheet
+"${PROJECT_ROOT}/code/writeRegressionSpreadsheet.R" . 2>&1 | tee writeRegressionSpreadsheet.log
+
+# create barplots of stratum HR from survival analyses fits
+"${PROJECT_ROOT}/code/doMultiBarPlot.R" . 2>&1 | tee doMultiBarPlot.log
+
+# create stacked bar plots of additive model components
+"${PROJECT_ROOT}/code/doMultiStackedBarPlot.R" . 2>&1 | tee doMultiStackedBarPlot.log
+
+# create grouped bar plots of multiplicative model components
+"${PROJECT_ROOT}/code/doMultiGroupedBarPlot.R" . 2>&1 | tee doMultiGroupedBarPlot.log
+
+# create stacked bar plots of additive model components across contrasts
+"${PROJECT_ROOT}/code/doMultiStackedBarPlotAcrossContrasts.R" . 2>&1 | tee doMultiStackedBarPlotAcrossContrasts.log
+
+
+
+# check whether programs completed successfully
+tail -n1 *log
+
+# log in log files for problems
+egrep -ni "error|warning|fail" *log | egrep -v "During startup - Warning message:|Setting LC_CTYPE=en_US.UTF-8 failed|Use the conflicted package|std.error.concordance"
+
+# one regression failed to fit - Osteoarthritis/fHouseholdIncome/WHpRatio_level
+
+
+
+
+# AAAA 6
+#### Female #######################################################
+#### implicated disorders #########################################
+#### survival #####################################################
+#### adjusted for covariates ######################################
+###################################################################
+
+cd "${PROJECT_ROOT}/analyses/Female"
+
+mkdir -p implicated/survival/adjusted
+cd "${PROJECT_ROOT}/analyses/Female/implicated/survival/adjusted"
+
+# run survival analyses
+"${PROJECT_ROOT}/code/doSurvivalAnalysis.R" ../../../dfPheno.rds "." \
+    "age_when_attended_assessment_centre_f21003_0_0,assessmentCentre,fEthnic,year_of_attending_assessment_centre" "" \
+    "${PROJECT_ROOT}/auxiliary/Conditions.10oct26.csv" "implicated" 2>&1 | tee doSurvivalAnalysis.log
+
+# calc counts for strobe table
+"${PROJECT_ROOT}/code/doStrobeTable.R" . 2>&1 | tee doStrobeTable.log
+
+# prop hazards assumption assessment
+#"${PROJECT_ROOT}/code/doPropHazardTest.R" . 2>&1 | tee doPropHazardTest.log
+
+# creates log minus log plots
+"${PROJECT_ROOT}/code/doLogMinusLogPlot.R" . 2>&1 | tee doLogMinusLogPlot.log
+
+# creates regression spreadsheet
+"${PROJECT_ROOT}/code/writeRegressionSpreadsheet.R" . 2>&1 | tee writeRegressionSpreadsheet.log
+
+# create barplots of stratum HR from survival analyses fits
+"${PROJECT_ROOT}/code/doMultiBarPlot.R" . 2>&1 | tee doMultiBarPlot.log
+
+# create stacked bar plots of additive model components
+"${PROJECT_ROOT}/code/doMultiStackedBarPlot.R" . 2>&1 | tee doMultiStackedBarPlot.log
+
+# create grouped bar plots of multiplicative model components
+"${PROJECT_ROOT}/code/doMultiGroupedBarPlot.R" . 2>&1 | tee doMultiGroupedBarPlot.log
+
+# create stacked bar plots of additive model components across contrasts
+"${PROJECT_ROOT}/code/doMultiStackedBarPlotAcrossContrasts.R" . 2>&1 | tee doMultiStackedBarPlotAcrossContrasts.log
+
+
+
+# check whether programs completed successfully
+tail -n1 *log
+
+# log in log files for problems
+egrep -ni "error|warning|fail" *log | egrep -v "During startup - Warning message:|Setting LC_CTYPE=en_US.UTF-8 failed|Use the conflicted package|std.error.concordance"
+
+
+
+
+#### comparisons
+
+###############################################################################
+#### Compare adjusted v unadjusted ############################################
+#### of analyses/All/implicated/survival/ XXXX ################################
+###############################################################################
+
+cd "${PROJECT_ROOT}/analyses/All/implicated/survival"
+
+# compare regression estimates for major adi-sep strata
+"${PROJECT_ROOT}/code/compareStratumHRs.R" \
+	adjusted/survivalAnalyses.xlsx unadjusted/survivalAnalyses.xlsx \
+	Adjusted Unadjusted \
+	"Hazard Ratio" "Hazard Ratio" \
+	"." 2>&1 | tee compareStratumHRs.log
+
+# compare additive model components
+"${PROJECT_ROOT}/code/compareAdditiveModels.R" \
+	adjusted/survivalAnalyses.xlsx unadjusted/survivalAnalyses.xlsx \
+	Adjusted Unadjusted \
+	"." 2>&1 | tee compareAdditiveModels.log
+
+
+
+###############################################################################
+#### Compare Male v Female ####################################################
+#### of XXXX /implicated/survival/adjusted ####################################
+###############################################################################
+
+cd "${PROJECT_ROOT}/analyses"
+
+# compare regression estimates for major adi-sep strata
+"${PROJECT_ROOT}/code/compareStratumHRs.R" \
+	Male/implicated/survival/adjusted/survivalAnalyses.xlsx Female/implicated/survival/adjusted/survivalAnalyses.xlsx \
+	Male Female \
+	"Hazard Ratio" "Hazard Ratio" \
+	"." 2>&1 | tee compareStratumHRs.log
+
+# compare additive model components
+"${PROJECT_ROOT}/code/compareAdditiveModels.R" \
+	Male/implicated/survival/adjusted/survivalAnalyses.xlsx Female/implicated/survival/adjusted/survivalAnalyses.xlsx \
+	Male Female \
+	"." 2>&1 | tee compareAdditiveModels.log
+
+
+
+###############################################################################
+#### Compare survival v logistic ##############################################
+#### of All/implicated/ XXXX /adjusted ########################################
+###############################################################################
+
+cd "${PROJECT_ROOT}/analyses/All/implicated"
+
+# compare regression estimates for major adi-sep strata
+"${PROJECT_ROOT}/code/compareStratumHRs.R" \
+	survival/adjusted/survivalAnalyses.xlsx logistic/adjusted/survivalAnalyses.xlsx \
+	Survival Logistic \
+	"Hazard Ratio" "Odd Ratio" \
+	"." 2>&1 | tee compareStratumHRs.log
+
+# compare additive model components
+"${PROJECT_ROOT}/code/compareAdditiveModels.R" \
+	survival/adjusted/survivalAnalyses.xlsx logistic/adjusted/survivalAnalyses.xlsx \
+	Survival Logistic \
+	"." 2>&1 | tee compareAdditiveModels.log
+
+
+
+
+#### figures
+
+###############################################################################
+#### Figures MailMerge                                                     ####
+#### Construction of Word docs with images embedded in them                ####
+###############################################################################
+#### Because there are so many, it was impractical to insert images into   ####
+#### the paper's Word docs manually. Rmarkdown was used to create Word     ####
+#### docs in which the images are embedded.                                ####
+###############################################################################
+
+###############################################################################
+#### NB Although written here as if run from the command line, in fact     ####
+#### each was run from within RStudio. I had quite a lot of config issues  ####
+#### to sort out and have no confidence they will run from the command     ####
+#### line.                                                                 ####
+###############################################################################
+
+cd "${PROJECT_ROOT}/analyses"
+
+# create a Word doc containing the Figures section of the Appendix doc
+# the Figures section of this was then cut and pasted into the Appendix doc
+"${PROJECT_ROOT}/code/renderRMarkdownFile.R" \
+  "../code/appendixFigures_parent.Rmd" \
+	"." 2>&1 | tee renderRMarkdownFile.1.log
+
+# create a Word doc containing the log-minus-log plots
+# this Word doc was also merged into the Appendix doc
+"${PROJECT_ROOT}/code/renderRMarkdownFile.R" \
+  "../code/lmlPlotsAcrossDisorders_parent.Rmd" \
+	"." 2>&1 | tee renderRMarkdownFile.2.log
+
+# create a Word doc containing the all contrasts additive models plots
+# this Word doc was also merged into the Appendix doc
+"${PROJECT_ROOT}/code/renderRMarkdownFile.R" \
+  "../code/stackedBarPlotsAllContrasts_parent.Rmd" \
+	"." 2>&1 | tee renderRMarkdownFile.3.log

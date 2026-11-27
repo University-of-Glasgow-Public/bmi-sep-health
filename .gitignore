@@ -1,0 +1,16 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# ignore generated .html
+README.html
+LICENSE.html
+
+# ignore all files in this directory
+analyses/
+
+# ignore all files in these directories
+OLD/
+auxiliary/OLD/
+code/OLD/

@@ -1,0 +1,83 @@
+---
+title: "Log Minus Log Plots"
+author: "Desmond Campbell"
+date: "`r Sys.Date()`"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+suppressWarnings(library(knitr))
+
+# tells knitr where to look for relative paths inside knitr chunks
+# so telling it relative to the R working dir
+# default would be relative to the .Rmd file dir
+knitr::opts_knit$set(root.dir = getwd())
+
+# get mappings 
+sDirAuxiliary <- "../auxiliary"
+sFileMapShortLong <- file.path( sDirAuxiliary, "mapShortLong.csv")
+fnRep("read mapping from file -", sFileMapShortLong)
+dfMapShortLong <- read.csv( sFileMapShortLong )
+
+# specify disorders
+vscOutcome <- c(
+ "earliestDiag_Diabetes"
+,"earliestDiag_NonAlcoholicFattyLiverDisease"
+,"earliestDiag_Osteoarthritis"
+,"earliestDiag_UrinaryStressIncontinence"
+,"earliestDiag_SleepApnoea"
+,"earliestDiag_EssentialHypertension"
+,"earliestDiag_Pancreatitis"
+,"earliestDiag_Gout"
+)
+dfOutcome <- data.frame(
+  sCol=sort(vscOutcome)
+)
+dfOutcome$long <- sub( "^earliestDiag_", "", dfOutcome$sCol )
+dfOutcome$short <- fnMapShortToLong( dfMapShortLong, dfOutcome$sCol )
+dfOutcome
+```
+
+### Supplement 5
+This document is an appendix to 
+
+- Evidence from a cohort study on whether socio-economic position moderates health risks for those living with obesity
+- Desmond D Campbell, Rachel M Thomson, Jana J Anderson, Anna Pearce, Naveed Sattar, S Vittal Katikireddi
+
+This document contains log minus log plots for each Cox regression done on
+
+- the full dataset (Men and Women)
+- the disorders of interest
+- adjusting for covariates
+
+These log minus log plots can be used to assess the degree to which
+the proportional hazards assumption held for the given Cox regression.
+
+
+## eFigure 1
+Log minus log survival plots for adjusted Cox regressions.
+
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+vOut <- NULL
+for( rr in seq_len(nrow(dfOutcome))){
+  shOutcome <- dfOutcome$short[rr]
+  print(shOutcome)
+  
+  # page break
+  #vOut <- c(vOut, paste0("\\newpage","\n") )
+  
+  # specify plot file to include in doc
+  sFilePlot <- paste( "lmlPlot",dfOutcome$long[rr],"png", sep=".")
+  sDirPlot <- "../analyses/All/implicated/survival/adjusted"
+  sPathPlot <- file.path( sDirPlot, sFilePlot)
+  if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+
+  # get markdown
+  env=new.env() # create a new empty environment, it inherits objects from the current environment.
+  vOut <- c(vOut, knit_child('lmlPlotsAcrossDisorders_child.Rmd', envir=env))
+}
+```
+`r paste(vOut, collapse='\n')`
+

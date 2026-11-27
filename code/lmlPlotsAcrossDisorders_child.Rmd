@@ -1,0 +1,24 @@
+---
+title: "lmlPlotsAcrossDisorders_child.Rmd"
+author: "Desmond Campbell"
+date: "`r Sys.Date()`"
+output: word_document
+---
+
+```{r echo=FALSE, eval=TRUE, include=FALSE}
+library(knitr)
+```
+
+```{r eval='TRUE', echo=FALSE, results='asis'}
+cat('\n###',shOutcome,' ')
+```
+
+```{r out.width='110%', echo=FALSE}
+# check file exists
+if (!file.exists(sPathPlot)) stop("File not found by child .Rmd - ", sPathPlot)
+# embed image
+knitr::include_graphics( sPathPlot, rel_path=F, dpi=NA )
+```
+```{r eval='TRUE', echo=FALSE, results='asis'}
+cat('\n')
+```

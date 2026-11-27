@@ -1,0 +1,107 @@
+---
+title: "Additive Model Components - All Contrasts"
+author: "Desmond Campbell"
+date: "`r Sys.Date()`"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+suppressWarnings(library(knitr))
+
+# tells knitr where to look for relative paths inside knitr chunks
+# so telling it relative to the R working dir
+# default would be relative to the .Rmd file dir
+knitr::opts_knit$set(root.dir = getwd())
+
+# get mappings 
+sDirAuxiliary <- "../auxiliary"
+sFileMapShortLong <- file.path( sDirAuxiliary, "mapShortLong.csv")
+fnRep("read mapping from file -", sFileMapShortLong)
+dfMapShortLong <- read.csv( sFileMapShortLong )
+```
+
+### Supplement 6
+This document is an appendix to 
+
+- Evidence from a cohort study on whether socio-economic position moderates health risks for those living with obesity
+- Desmond D Campbell, Rachel M Thomson, Jana J Anderson, Anna Pearce, Naveed Sattar, S Vittal Katikireddi
+
+This document contains plots of the components of the additive models for all contrasts of adiposity-SEP strata
+
+- derived from Cox models adjusting for covariates
+- fitted to the full dataset (i.e. Men and Women)
+- for each of the disorders of interest
+
+
+
+## eFigure 1
+The additive models for pairings of adiposity-SEP strata. 
+
+The additive models are reported as stacked barplots. 
+Rows give the (presumed) less harmful adiposity-SEP stratum. 
+Columns give the (presumed) more harmful adiposity-SEP stratum. 
+Row strata are reported on the right-hand side, column strata at the top. 
+
+The main analyses reported on in the rest of the paper, namely contrasting normal adiposity-high SEP to obese-low SEP appears in this figure as the top rightmost plot.
+
+NB: The additive models reported are relative to the least harmful stratum overall, i.e. low adiposity-high SEP. As a result, the reference component is often greater than one.
+
+
+
+```{r echo=TRUE, eval=TRUE, include=FALSE}
+
+# get matching plot files
+sDirPlot <- "../analyses/All/implicated/survival/adjusted"
+sPattern <- "^stackedBarplot_allContrasts\\..+\\..+\\..+\\.png$"
+vsFilePlot <- dir( path=sDirPlot, pattern=sPattern )
+if(!length(vsFilePlot)) stop("no matching files found")
+fnStr(vsFilePlot)
+
+# parse plot file names to get attributes
+dfParse <- as.data.frame( fnParseStringVector( vsFilePlot, ".", fixed=TRUE) )
+if(ncol(dfParse)!=5) stop("problem with file name format")
+colnames(dfParse) <- c("prefix","disorder","adi","sep","suffix")
+vsuDisorder <- sort(unique(dfParse[,"disorder"]))
+vsuAdi <- sort(unique(dfParse[,"adi"]))
+vsuSep <- sort(unique(dfParse[,"sep"]))
+dfParse$file <- vsFilePlot
+
+ii <- 0
+vOut <- NULL
+for( sDisorder in vsuDisorder ) {
+  fnRep( sDisorder )
+  
+  # page break
+  vOut <- c(vOut, paste0("\\newpage","\n") )
+  
+  # sub-title of disorder
+  vOut <- c(vOut, paste0("\n### ", sDisorder,"\n\n") )
+  #knitr::asis_output("\n",sDisorder,"\n")
+  
+  for( sAdi in vsuAdi ) for( sSep in vsuSep ){
+    fnRep( sAdi, sSep )
+
+    # get human readable
+    shAdi <- fnConvertUsing1to1Mapping( sAdi, dfMapShortLong )
+    shSep <- fnConvertUsing1to1Mapping( sSep, dfMapShortLong )
+
+    ii <- ii + 1
+    ixCurr <- which( dfParse$disorder==sDisorder & dfParse$adi==sAdi & dfParse$sep==sSep )
+    if( length(ixCurr)!=1 ) { fnRep("Expected exactly one match"); next }
+    
+    # specify plot file to include in doc
+    sFilePlot <- dfParse$file[ixCurr]
+    sPathPlot <- file.path( sDirPlot, sFilePlot)
+    if (!file.exists(sPathPlot)) stop("File not found by parent .Rmd - ", sPathPlot)
+    
+    # get markdown
+    shOutcome <- paste( sDisorder, shAdi, shSep )
+    env=new.env() # create a new empty environment, it inherits objects from the current environment.
+    vOut <- c(vOut, knit_child('stackedBarPlotsAllContrasts_child.Rmd', envir=env))
+    #if( ii > 10 ) break
+  }
+}
+```
+`r paste(vOut, collapse='\n')`

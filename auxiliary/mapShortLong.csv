@@ -1,0 +1,50 @@
+short,long
+# adiposity,
+bodyFat_level,% Body Fat
+WHpRatio_level,Waist Hip Ratio
+WHtRatio_level,Waist Height Ratio
+bmi_level,BMI
+# SEP,
+fEducAttain,Highest Educational Attainment
+fHome,Home Ownership
+fTdiTertile,TDI Tertile
+fTdiQuartile,TDI Quartile
+fHouseholdIncome,Annual Household Income
+# outcomes,
+earliestDiag_Diabetes,Diabetes
+earliestDiag_NonAlcoholicFattyLiverDisease,NAFLD
+earliestDiag_Osteoarthritis,Osteoarthritis
+earliestDiag_UrinaryStressIncontinence,USI
+earliestDiag_SleepApnoea,Sleep Apnoea
+earliestDiag_EssentialHypertension,Hypertension
+earliestDiag_Pancreatitis,Pancreatitis
+earliestDiag_Gout,Gout
+earliestDiag_Injury,Injury
+earliestDiag_ChronicObstructiveBronchitis,COB
+# levels,
+gte52k,"52,000+ GBP"
+gte31k_lt52k,"31-52,000 GBP"
+gte18k_lt31k,"18-31,000 GBP"
+lessThan18k,"< 18,000 GBP"
+TdiTertile_1,TDI Low Tertile
+TdiTertile_2,TDI Middle Tertile
+TdiTertile_3,TDI High Tertile
+TdiQuartile_1,TDI Quartile 1
+TdiQuartile_2,TDI Quartile 2
+TdiQuartile_3,TDI Quartile 3
+TdiQuartile_4,TDI Quartile 4
+degree,Degree
+further,Further education
+upToALevel,Up to A Level
+upToCSE,Up to CSE
+Renter,Renter
+Mortgage,Mortgage
+Owner,Owner
+# covariates,
+sex_f31_0_0,sex
+age_when_attended_assessment_centre_f21003_0_0,age
+assessmentCentre,assessmentCentre
+fEthnic,ethnicity
+date_of_attending_assessment_centre_f53_0_0,assessmentCentreDate
+numberInHousehold_wins20,numberInHousehold
+year_of_attending_assessment_centre,assessmentCentreYear
