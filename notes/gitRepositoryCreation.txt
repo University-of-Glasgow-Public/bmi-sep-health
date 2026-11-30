@@ -3,6 +3,7 @@
 
 
 
+# create the local repository
 git init
 
 # If core.autocrlf is set to false, no line-ending conversion is ever performed, so text files are checked in as-is.
@@ -16,10 +17,165 @@ git add code/INSTR*txt
 
 # add the config
 git add auxiliary/*csv
+
+# add miscellaneous
+git add BmiSepHealth.Rproj
 git add README.md
 git add LICENSE.md
 
-git add .gitignore
+# add notes (to myself)
+git add notes/*.txt
 
+# by adding this empty file an empty analyses directory will be part of the checked out repository
 git add -f analyses/.gitkeep
 
+git add .gitignore
+
+
+
+# report the current branch
+git branch # doesn't report anything before the initial commit, 
+# but git status says we are on branch master
+git status
+
+# rename the current branch to main, even if main already defined (-M)
+# GitHub now uses main as the default branch name (no longer master)
+git branch -M main # short for: git branch --move --force main
+# report the current branch
+git branch # doesn't report anything before initial commit
+# but git status says we are on branch main
+git status 
+
+
+
+git commit -m "Initial commit"
+# the commit reports my name and email taken automatically from somewhere
+#[main (root-commit) 86ca383] Initial commit
+#Committer: Desmond Campbell <Desmond.Campbell@glasgow.ac.uk>
+#Your name and email address were configured automatically based
+
+# turns out they are correct
+# otherwise I could set them using
+#   git config --global user.name "Your Name"
+#   git config --global user.email you@example.com
+
+# these return nothing
+git config --get user.email
+git config --get user.name
+
+# felt it was best to set these rather than rely on git extracting it from my Windows login
+# NB user.name is 'Desmond Campbell' is what downloader sees as the author
+# it is not my github username 'DesmondCampbell'
+git config --global user.name "Desmond Campbell"
+git config --global user.email "Desmond.Campbell@glasgow.ac.uk"
+
+# report the current branch
+git branch # now reports on branch main
+# check commit created
+git log --oneline
+
+
+
+#### we now want to push the local committed repository up to github
+
+# associate the github URL with the word origin
+git remote add origin https://github.com/University-of-Glasgow-Public/bmi-sep-health.git
+# see the result
+git remote -v
+git config --get remote.origin.url
+
+# push to github
+# the -u sets up a tracking relationship so that later you can simply use git push/pull without specifying origin main each time
+git push -u origin main
+# this failed reporting
+#remote: Invalid username or token. Password authentication is not supported for Git operations.
+#fatal: Authentication failed for 'https://github.com/University-of-Glasgow-Public/bmi-sep-health.git/'
+
+# went into my github account and turned off password authentication
+# this fixed the above error
+
+# push to github
+git push -u origin main
+# now pops up a dialog with options 'Sign in by your browser' or 'Token'
+
+# need to either create an ssh key (a semi-permanent solution)
+# or create and use a Personal Access Token (PAT)
+# I'm going to use a PAT so that I have more awareness of what is going on
+
+# create a PAT
+# From GitHub: login to github, click on RHS personal icon, select Settings, Developer settings, Personal access tokens, Fine-grained tokens (recommended),
+# select the option - Only select repositories
+# Generate a new token
+
+# the PAT was used in the dialog - it still failed
+
+
+
+# opened Windows Credentials Manager
+Windows: select Control Panel, Credential Manager, Windows Credentials
+# looked for old gihub credentials in listings
+# the idea was if there were old ones to delete them all
+# there were none
+
+git credential fill
+# This resulted in a window popping up called ' Connect to GitHub'. So
+# Git Credential Manager is installed and working.
+# Git is not using a cached credential.
+# Git is attempting an interactive GitHub sign-in.
+
+# to investigate whether github was recognising my github account
+git credential-manager diagnose
+# this ran 7 diagnostic tests, all passed none failed or were skipped.
+# Diagnostic summary: 7 passed, 0 skipped, 0 failed.
+
+
+
+# turn on verbose trace for github functions
+export GIT_TRACE=1
+export GIT_CURL_VERBOSE=1
+
+# try again
+git push -u origin main
+# you get verbose output and then the dialog pops up
+
+# I tried 'git push -u origin main' with a classic PAT and then a fine-grained PAT. It failed on both occasions. The tails of the commands' outputs are - 
+Classic PAT
+01:23:36.768384 http.c:842              == Info: Connection #0 to host github.com left intact
+remote: Personal access tokens (classic) are forbidden from accessing this repository.
+fatal: unable to access 'https://github.com/University-of-Glasgow-Public/bmi-sep-health.git/': The requested URL returned error: 403
+Fine-grained PAT
+01:31:01.206948 http.c:842              == Info: Connection #0 to host github.com left intact
+remote: Permission to University-of-Glasgow-Public/bmi-sep-health.git denied to DesmondCampbell.
+fatal: unable to access 'https://github.com/University-of-Glasgow-Public/bmi-sep-health.git/': The requested URL returned error: 403
+# this shows that 
+- The token is valid.
+- GitHub knows who you are.
+- This is no longer an authentication problem.
+The failure is now an authorisation problem.
+
+
+# in https://github.com/DesmondCampbell there is a cancellable banner that read
+# 'Single sign-on to see results in the University of Glasgow Public and University of Glasgow Internal organizations' 
+# with a 'Single Sign-on' button. 
+# This turns out to be the problem.
+# GU required me to sign on via this
+# once that was done I was able to upload the repository
+git push -u origin main
+
+
+
+git status
+git log --oneline
+
+git remote -v
+git branch
+
+git ls-remote origin
+
+
+
+
+#### check out ####
+
+# how to check out the repository from 
+git clone https://github.com/University-of-Glasgow-Public/bmi-sep-health.git

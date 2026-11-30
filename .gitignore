@@ -7,6 +7,9 @@
 README.html
 LICENSE.html
 
+# ignore log files
+*.log
+
 # ignore all files in this directory
 analyses/
 

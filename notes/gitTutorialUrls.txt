@@ -1,0 +1,11 @@
+# git tutorials
+# Here are some URL that I thought helpful for understanding git
+# D Campbell
+
+
+
+# The Figure 8 diagram explains the different possible states of a file
+https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository
+
+# interactive game-like tutorial on the rest, i.e. branches rebasing
+https://learngitbranching.js.org

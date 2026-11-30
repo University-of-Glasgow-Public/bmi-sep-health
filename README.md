@@ -1,3 +1,15 @@
+---
+title: README
+author: Desmond Campbell
+date: 30 Nov 2026
+output:
+  html_document:
+    number_sections: true
+    toc: true
+    toc_depth: 1
+    toc_float: true
+---
+
 # Obesity SEP Health Study
 
 This project contains the code that was used for the analyses reported in the paper
@@ -18,7 +30,12 @@ The additive and multiplicative models each had an interaction term, the interac
 
 ### Installation
 
-Install from github.
+The resposity can be installed from github via the command line
+
+- Go to the directory above where you want the repository installed
+- Enter the following command: 
+  - `git clone https://github.com/University-of-Glasgow-Public/bmi-sep-health.git`
+- This will create a directory `bmi-sep-health` containing a local copy of the respository.
 
 ### Prerequisites
 
@@ -26,7 +43,7 @@ To conduct these analyses you will need a computer with the following installed 
 
 - a linux-like command line interface (CLI)
 - command line R
-- pandoc
+- pandoc (probably)
 - rsvg-convert (possibly)
 
 The analyses can be conducted on any machine as long as it has a linux-like CLI.
@@ -183,7 +200,7 @@ The last bash command reports whether R script invocations completed successfull
 
 ## Results
 
-All outputs of the procedure above are written into the analyses directory under a nested directory structure with levels
+All outputs of the procedure above are written into the `analyses` directory under a nested directory structure with levels
 
 - baseline dataset type - All = men and women, Male = men only, Female = women only
 - disorder type - implicated = obesity related disorders, neutral = disorders not associated with obesity
@@ -195,8 +212,7 @@ All outputs of the procedure above are written into the analyses directory under
 
 The first four levels of this directory structure look like this
 ```
-$ tree . -d -L 4
-.
+analyses
 ├── All
 │   ├── implicated
 │   │   ├── logistic
@@ -224,12 +240,12 @@ The authors of the study paper are listed above.
 The author of this project is 
 
 - Desmond Campbell
-- desmond.campbell@glasgow.ac.uk
+- desmond.campbell'at'glasgow.ac.uk
 
 
 ## Version History
 
-- 2026.11.25
+- 2026.11.30
     - Initial Release
 
 
@@ -240,4 +256,4 @@ This project is licensed under the MIT License.
 
 ## Copyright
 
-2022, University of Glasgow
+2026, University of Glasgow
