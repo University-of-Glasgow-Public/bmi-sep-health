@@ -1,15 +1,3 @@
----
-title: README
-author: Desmond Campbell
-date: 30 Nov 2026
-output:
-  html_document:
-    number_sections: true
-    toc: true
-    toc_depth: 1
-    toc_float: true
----
-
 # Obesity SEP Health Study
 
 This project contains the code that was used for the analyses reported in the paper
@@ -30,7 +18,7 @@ The additive and multiplicative models each had an interaction term, the interac
 
 ### Installation
 
-The resposity can be installed from github via the command line
+The respository can be installed from github via the command line
 
 - Go to the directory above where you want the repository installed
 - Enter the following command: 

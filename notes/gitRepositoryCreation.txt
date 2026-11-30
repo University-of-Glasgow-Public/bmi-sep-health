@@ -10,6 +10,8 @@ git init
 # https://stackoverflow.com/questions/1967370/git-replacing-lf-with-crlf/1967986#1967986
 git config --global core.autocrlf false
 
+
+
 # add the code
 git add code/*R
 git add code/*Rmd
