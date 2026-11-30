@@ -60,11 +60,11 @@ git commit -m "Initial commit"
 #   git config --global user.email you@example.com
 
 # these return nothing
-git config --get user.email
 git config --get user.name
+git config --get user.email
 
 # felt it was best to set these rather than rely on git extracting it from my Windows login
-# NB user.name is 'Desmond Campbell' is what downloader sees as the author
+# NB user.name is 'Desmond Campbell' is what a downloader sees as the repository author
 # it is not my github username 'DesmondCampbell'
 git config --global user.name "Desmond Campbell"
 git config --global user.email "Desmond.Campbell@glasgow.ac.uk"
