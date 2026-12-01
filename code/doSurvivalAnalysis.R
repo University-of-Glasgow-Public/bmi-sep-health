@@ -428,8 +428,9 @@ fnRep("write demographics table to file -", sPathDemographics )
 iWidthOriginal <- options("width")
 options(width=2000)
 capture.output(
-  print( tableOne, quote=T, noSpaces=T )
+  print( tableOne, quote=T, noSpaces=T, contDigits=3)
   , file=sPathDemographics
+  )
 )
 options(width=iWidthOriginal$width)
 

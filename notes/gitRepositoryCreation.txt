@@ -181,3 +181,46 @@ git ls-remote origin
 
 # how to check out the repository from 
 git clone https://github.com/University-of-Glasgow-Public/bmi-sep-health.git
+
+
+
+#### after the holidays ####
+
+# for the final version of the paper they wanted a few more statistics
+# to generate those I modified a few R scripts
+# when I next logged in I had encountered a problem
+
+cd "/cygdrive/z/Projects/Biobank Work Study S00101/Desmond/BmiSesHealth/BmiSepHealth"
+
+# see what repository files have been changed
+git status
+fatal: detected dubious ownership in repository at '//campus.gla.ac.uk/SSD_Dept_Data_D/MVL/MVLPublic/SPHSU/ExtraProjects/Projects/Biobank Work Study S00101/Desmond/BmiSesHealth/BmiSepHealth'
+'//campus.gla.ac.uk/SSD_Dept_Data_D/MVL/MVLPublic/SPHSU/ExtraProjects/Projects/Biobank Work Study S00101/Desmond/BmiSesHealth/BmiSepHealth' may refer to a non-local directory
+To add an exception for this directory, call:
+        git config --global --add safe.directory '%(prefix)///campus.gla.ac.uk/SSD_Dept_Data_D/MVL/MVLPublic/SPHSU/ExtraProjects/Projects/Biobank Work Study S00101/Desmond/BmiSesHealth/BmiSepHealth'
+
+# Copilot says -
+# The likely cause of this problem is that your repository is stored on a University of Glasgow network drive, rather than your local computer.
+# Git checks whether the repository is owned by the user running Git.
+# On a Windows network share, ownership information can be different from your Windows account, or Git may be unable to verify it reliably.
+# Consequently, Git refuses to operate in the repository.
+# If you trust this repository and its location, run the command Git suggested.
+
+# I trust this respository so
+git config --global --add safe.directory '%(prefix)///campus.gla.ac.uk/SSD_Dept_Data_D/MVL/MVLPublic/SPHSU/ExtraProjects/Projects/Biobank Work Study S00101/Desmond/BmiSesHealth/BmiSepHealth'
+
+# follwing the above 'git status' works as expected
+git status -v
+On branch main
+Your branch is up to date with 'origin/main'.
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   code/doMultiStackedBarPlotAcrossContrasts.R
+        modified:   code/doSurvivalAnalysis.R
+        modified:   code/writeRegressionSpreadsheet.R
+		...
+no changes added to commit (use "git add" and/or "git commit -a")
+
+
+

@@ -30,31 +30,30 @@ fnMapShortToLong <- function( dfMapShortLong, vsTarget )
 
 
 
-
 fnReadListOfRegressionObjectsFromFile <- function( 
-    sDirOutput, sFileRegression="lRegression.rds", 
+    sDirRegressionRoot, sFileRegression="lRegression.rds", 
     vscRequiredOutcome=NULL, vscRequiredSep=NULL, vscRequiredAdiposityLevel=NULL )
 {
   llRegression <- list()
   
-  vscOutcome <- dir( sDirOutput )
+  vscOutcome <- dir( sDirRegressionRoot )
   for( scOutcome in vscOutcome) {
     if( !is.null(vscRequiredOutcome) & ! scOutcome %in% vscRequiredOutcome ) next
-    sPath <- file.path( sDirOutput,scOutcome )
+    sPath <- file.path( sDirRegressionRoot,scOutcome )
     if( !dir.exists(sPath) ) next
     fnStr(scOutcome)
     vscSep <- dir( sPath )
     for( scSep in vscSep){
       if( !is.null(vscRequiredSep) & ! scSep %in% vscRequiredSep ) next
       
-      sPath <- file.path( sDirOutput,scOutcome,scSep )
+      sPath <- file.path( sDirRegressionRoot,scOutcome,scSep )
       if( !dir.exists(sPath) ) next
       fnStr(scSep)
       vscAdiposityLevel <- dir( sPath )
       for( scAdiposityLevel in vscAdiposityLevel){
         if( !is.null(vscRequiredAdiposityLevel) & ! scAdiposityLevel %in% vscRequiredAdiposityLevel ) next
         
-        sPath <- file.path( sDirOutput,scOutcome,scSep,scAdiposityLevel )
+        sPath <- file.path( sDirRegressionRoot,scOutcome,scSep,scAdiposityLevel )
         if( !dir.exists(sPath) ) next
         #fnStr(scAdiposityLevel)
         sPathRegression <- file.path( sPath, sFileRegression )
@@ -351,28 +350,40 @@ dfStat$est.gt0.prop <- with( dfStat, sample.mean.gt0.n / n )
 dfStat$lo.gt0.prop <- with( dfStat, sample.CI95_lo.gt0.n / n )
 dfStat$hi.lt0.prop <- with( dfStat, sample.CI95_hi.lt0.n / n )
 
-# rearrange in decreasing positive effect
-#dfStat <- dfStat %>% arrange( -est.gt0.prop, -lo.gt0.prop, hi.lt0.prop) 
+dfStat$hi.gte0.prop <- 1-dfStat$hi.lt0.prop
+dfStat$hi.lt0.prop <- NULL
 
 # report on main effects
 # reference - as expected all positive
-# obese - nearly all positive
+# obese - all positive
 # sep - mostly positive
+# interaction - mostly positive
 dfStat %>% select( -matches("^sample"), -c(scOutcome,scAdiposityLevel,scSep)) %>% filter( component=="reference") %>% fnSS
 dfStat %>% select( -matches("^sample"), -c(scOutcome,scAdiposityLevel,scSep)) %>% filter( component=="obese") %>% fnSS
 dfStat %>% select( -matches("^sample"), -c(scOutcome,scAdiposityLevel,scSep)) %>% filter( component=="sep") %>% fnSS
+dfStat %>% select( -matches("^sample"), -c(scOutcome,scAdiposityLevel,scSep)) %>% filter( component=="interaction") %>% fnSS
+
+
+# rearrange in decreasing positive effect
+dfStatSorted <- dfStat |> arrange( -est.gt0.prop, -lo.gt0.prop, -hi.gte0.prop )
+dfStatSorted %>% head
+dfStatSorted %>% tail
 
 # report the additive model positive effects for obesity that are weakest
 # still fine
-dfStat %>% select( -matches("^sample")) %>% filter( component=="obese") %>% tail(7)
+dfStatSorted %>% select( -matches("^sample")) %>% filter( component=="obese") %>% tail(9)
 
-# this shows the weakest additive model positive effect for sep
+# report the additive model positive effect for sep that are weakest
 # have to go to the rank 68th last of 128 before all effects positive
-dfStat %>% select( -matches("^sample")) %>% filter( component=="sep") %>% tail(68)
+dfStatSorted %>% select( -matches("^sample")) %>% filter( component=="sep") %>% tail(9)
 
-dfStat %>% select( -matches("^sample")) %>% filter( component=="interaction") %>% tail(70) %>% head
+# report the additive model positive effect for interaction that are weakest
+dfStatSorted %>% select( -matches("^sample")) %>% filter( component=="interaction") %>% tail(9)
 
-dfStatOutcomeComponent <- dfStat %>% summarise( .by=c(scOutcome,component), est.gt0.prop.mean=mean(est.gt0.prop)) %>% arrange(-est.gt0.prop.mean)
+# calc by outcome - additive model component, the proportion of estimates positive, report in descending order 
+dfStatOutcomeComponent <- dfStat %>% 
+  summarise( .by=c(scOutcome,component), est.gt0.prop.mean=mean(est.gt0.prop)) %>% 
+  arrange(-est.gt0.prop.mean)
 dfStatOutcomeComponent
 
 vscuOutcome <- (dfStatOutcomeComponent %>% filter(component=="interaction"))$scOutcome
@@ -396,7 +407,10 @@ for( scOutcomeCurr in vscuOutcome ){
   })
 }
 
-dfStatOutcomeComponent <- dfStat %>% summarise( .by=c(scOutcome,component), n.sum=sum(n), est.gt0.n.sum=sum(sample.mean.gt0.n)) %>% arrange(-est.gt0.n.sum)
+# per outcome - additive model component, calc over contrasts the prop of positive estimates
+dfStatOutcomeComponent <- dfStat %>% 
+  summarise( .by=c(scOutcome,component), n.sum=sum(n), est.gt0.n.sum=sum(sample.mean.gt0.n)) %>% 
+  arrange(-est.gt0.n.sum)
 dfStatOutcomeComponent$est.lte0.n.sum <- with( dfStatOutcomeComponent, n.sum - est.gt0.n.sum )
 dfStatOutcomeComponent$prop <- with( dfStatOutcomeComponent, est.gt0.n.sum / n.sum )
 dfStatOutcomeComponent

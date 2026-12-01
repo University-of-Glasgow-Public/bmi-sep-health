@@ -32,29 +32,29 @@ fnMapShortToLong <- function( dfMapShortLong, vsTarget )
 
 
 fnReadListOfRegressionObjectsFromFile <- function( 
-    sDirOutput, sFileRegression="lRegression.rds", 
+    sDirRegressionRoot, sFileRegression="lRegression.rds", 
     vscRequiredOutcome=NULL, vscRequiredSep=NULL, vscRequiredAdiposityLevel=NULL )
 {
   llRegression <- list()
   
-  vscOutcome <- dir( sDirOutput )
+  vscOutcome <- dir( sDirRegressionRoot )
   for( scOutcome in vscOutcome) {
     if( !is.null(vscRequiredOutcome) & ! scOutcome %in% vscRequiredOutcome ) next
-    sPath <- file.path( sDirOutput,scOutcome )
+    sPath <- file.path( sDirRegressionRoot,scOutcome )
     if( !dir.exists(sPath) ) next
     fnStr(scOutcome)
     vscSep <- dir( sPath )
     for( scSep in vscSep){
       if( !is.null(vscRequiredSep) & ! scSep %in% vscRequiredSep ) next
       
-      sPath <- file.path( sDirOutput,scOutcome,scSep )
+      sPath <- file.path( sDirRegressionRoot,scOutcome,scSep )
       if( !dir.exists(sPath) ) next
       fnStr(scSep)
       vscAdiposityLevel <- dir( sPath )
       for( scAdiposityLevel in vscAdiposityLevel){
         if( !is.null(vscRequiredAdiposityLevel) & ! scAdiposityLevel %in% vscRequiredAdiposityLevel ) next
         
-        sPath <- file.path( sDirOutput,scOutcome,scSep,scAdiposityLevel )
+        sPath <- file.path( sDirRegressionRoot,scOutcome,scSep,scAdiposityLevel )
         if( !dir.exists(sPath) ) next
         #fnStr(scAdiposityLevel)
         sPathRegression <- file.path( sPath, sFileRegression )

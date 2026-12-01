@@ -33,29 +33,29 @@ fnMapShortToLong <- function( dfMapShortLong, vsTarget )
 
 
 fnReadListOfRegressionObjectsFromFile <- function( 
-    sDirOutput, sFileRegression="lRegression.rds", 
+    sDirRegressionRoot, sFileRegression="lRegression.rds", 
     vscRequiredOutcome=NULL, vscRequiredSep=NULL, vscRequiredAdiposityLevel=NULL )
 {
   llRegression <- list()
   
-  vscOutcome <- dir( sDirOutput )
+  vscOutcome <- dir( sDirRegressionRoot )
   for( scOutcome in vscOutcome) {
     if( !is.null(vscRequiredOutcome) & ! scOutcome %in% vscRequiredOutcome ) next
-    sPath <- file.path( sDirOutput,scOutcome )
+    sPath <- file.path( sDirRegressionRoot,scOutcome )
     if( !dir.exists(sPath) ) next
     fnStr(scOutcome)
     vscSep <- dir( sPath )
     for( scSep in vscSep){
       if( !is.null(vscRequiredSep) & ! scSep %in% vscRequiredSep ) next
       
-      sPath <- file.path( sDirOutput,scOutcome,scSep )
+      sPath <- file.path( sDirRegressionRoot,scOutcome,scSep )
       if( !dir.exists(sPath) ) next
       fnStr(scSep)
       vscAdiposityLevel <- dir( sPath )
       for( scAdiposityLevel in vscAdiposityLevel){
         if( !is.null(vscRequiredAdiposityLevel) & ! scAdiposityLevel %in% vscRequiredAdiposityLevel ) next
         
-        sPath <- file.path( sDirOutput,scOutcome,scSep,scAdiposityLevel )
+        sPath <- file.path( sDirRegressionRoot,scOutcome,scSep,scAdiposityLevel )
         if( !dir.exists(sPath) ) next
         #fnStr(scAdiposityLevel)
         sPathRegression <- file.path( sPath, sFileRegression )
@@ -106,11 +106,13 @@ fnExtractDataFrameListFromRegressionList <- function( llRegression, sDataFrameNa
 
 
 
-
 # generate Knol style results table for a single survival analysis
 fnGenerateCsvKnol <- function( dfKnolCurr )
 {
   if(nrow(dfKnolCurr)!=1) stop("expected 1 row dataframe")
+
+  # specify sprintf() format for fixed number of decimal places
+  sFormat <- paste0( "%.",nofDigitsAfterDecimalPoint,"f" )
   
   vsCsvKnol <- capture.output({
     nofDigitsAfterDecimalPoint <- 2
@@ -153,9 +155,9 @@ fnGenerateCsvKnol <- function( dfKnolCurr )
           scCurr1 <- paste0("stratum_HR.",sColCurr,"-",sRowCurr)
           scCurr2 <- paste0("stratum_HR_CI_lo.",sColCurr,"-",sRowCurr)
           scCurr3 <- paste0("stratum_HR_CI_hi.",sColCurr,"-",sRowCurr)
-          cat( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-               round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-               round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+          cat( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+               sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+               sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
         }
         cat(", ")
       }
@@ -168,9 +170,9 @@ fnGenerateCsvKnol <- function( dfKnolCurr )
       scCurr1 <- paste0("mult_HR.",sEffect)
       scCurr2 <- paste0("mult_HR_CI_lo.",sEffect)
       scCurr3 <- paste0("mult_HR_CI_hi.",sEffect)
-      cat( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-           round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-           round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+      cat( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+           sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+           sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
       cat("\n")
     }
     
@@ -186,9 +188,9 @@ fnGenerateCsvKnol <- function( dfKnolCurr )
       scCurr1 <- paste0("mult_HR.",sEffect)
       scCurr2 <- paste0("mult_HR_CI_lo.",sEffect)
       scCurr3 <- paste0("mult_HR_CI_hi.",sEffect)
-      cat( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-           round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-           round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+      cat( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+           sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+           sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
       cat(", ")
     }
     cat("\n")
@@ -199,9 +201,9 @@ fnGenerateCsvKnol <- function( dfKnolCurr )
     scCurr2 <- paste0("mult_HR_CI_lo.",sEffect)
     scCurr3 <- paste0("mult_HR_CI_hi.",sEffect)
     cat("Measure of effect modification on multiplicative scale:,,")
-    cat( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-         round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-         round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+    cat( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+         sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+         sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
     cat("\n")
     # line - addtive RERI
     sEffect <- "RERI"
@@ -209,9 +211,9 @@ fnGenerateCsvKnol <- function( dfKnolCurr )
     scCurr2 <- paste0("add_HR_CI_lo.",sEffect)
     scCurr3 <- paste0("add_HR_CI_hi.",sEffect)
     cat("Measure of effect modification on additive scale (RERI):,,")
-    cat( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-         round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-         round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+    cat( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+         sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+         sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
     cat("\n")
   })
   vsCsvKnol
@@ -220,7 +222,7 @@ fnGenerateCsvKnol <- function( dfKnolCurr )
 # generate Knol style results table for a single survival analysis
 fnGetCellKnolEffectsTable <- function( dfKnolCurr, nofDigitsAfterDecimalPoint=2 )
 {
-  
+
   if(nrow(dfKnolCurr)!=1) stop("expected 1 row dataframe")
   
   dfCell <- NULL
@@ -246,6 +248,9 @@ fnGetCellKnolEffectsTable <- function( dfKnolCurr, nofDigitsAfterDecimalPoint=2 
     dfCell <- rbind( dfCell, data.frame( row=iOffsetRow+rr, col=iOffsetCol, text=names(vsRow)[rr] ))
   }
   
+  # specify sprintf() format for fixed number of decimal places
+  sFormat <- paste0( "%.",nofDigitsAfterDecimalPoint,"f" )
+  
   for( rr in seq_along(vsRow) ){
     sRowCurr <- vsRow[rr]
     for( cc in seq_along(vsCol) ){
@@ -256,9 +261,9 @@ fnGetCellKnolEffectsTable <- function( dfKnolCurr, nofDigitsAfterDecimalPoint=2 
         scCurr1 <- paste0("stratum_HR.",sColCurr,"-",sRowCurr)
         scCurr2 <- paste0("stratum_HR_CI_lo.",sColCurr,"-",sRowCurr)
         scCurr3 <- paste0("stratum_HR_CI_hi.",sColCurr,"-",sRowCurr)
-        sText <- paste( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-                        round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-                        round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+        sText <- paste( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+                        sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+                        sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
       }
       dfCell <- rbind( dfCell, data.frame( row=iOffsetRow+rr, col=iOffsetCol+cc, text=sText ))
     }
@@ -273,9 +278,9 @@ fnGetCellKnolEffectsTable <- function( dfKnolCurr, nofDigitsAfterDecimalPoint=2 
     scCurr1 <- paste0("mult_HR.",sEffect)
     scCurr2 <- paste0("mult_HR_CI_lo.",sEffect)
     scCurr3 <- paste0("mult_HR_CI_hi.",sEffect)
-    sText <- paste( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-                    round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-                    round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+    sText <- paste( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+                    sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+                    sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
     dfCell <- rbind( dfCell, data.frame( row=iOffsetRow+rr, col=iOffsetCol+3, text=sText ))
   }
   
@@ -289,9 +294,9 @@ fnGetCellKnolEffectsTable <- function( dfKnolCurr, nofDigitsAfterDecimalPoint=2 
     scCurr1 <- paste0("mult_HR.",sEffect)
     scCurr2 <- paste0("mult_HR_CI_lo.",sEffect)
     scCurr3 <- paste0("mult_HR_CI_hi.",sEffect)
-    sText <- paste( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-                    round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-                    round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+    sText <- paste( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+                    sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+                    sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
     dfCell <- rbind( dfCell, data.frame( row=iOffsetRow+3, col=iOffsetCol+cc, text=sText ))
   }
   
@@ -300,9 +305,9 @@ fnGetCellKnolEffectsTable <- function( dfKnolCurr, nofDigitsAfterDecimalPoint=2 
   scCurr1 <- paste0("mult_HR.",sEffect)
   scCurr2 <- paste0("mult_HR_CI_lo.",sEffect)
   scCurr3 <- paste0("mult_HR_CI_hi.",sEffect)
-  sText <- paste( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-                  round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-                  round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+  sText <- paste( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+                  sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+                  sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
   dfCell <- rbind( dfCell, data.frame( row=iOffsetRow+4, col=iOffsetCol+3, text=sText ))
   
   # additive interaction
@@ -310,9 +315,9 @@ fnGetCellKnolEffectsTable <- function( dfKnolCurr, nofDigitsAfterDecimalPoint=2 
   scCurr1 <- paste0("add_HR.",sEffect)
   scCurr2 <- paste0("add_HR_CI_lo.",sEffect)
   scCurr3 <- paste0("add_HR_CI_hi.",sEffect)
-  sText <- paste( round( dfKnolCurr[1,scCurr1], nofDigitsAfterDecimalPoint ), " (", 
-                  round( dfKnolCurr[1,scCurr2], nofDigitsAfterDecimalPoint ), "; ", 
-                  round( dfKnolCurr[1,scCurr3], nofDigitsAfterDecimalPoint ), ")", sep="" )
+  sText <- paste( sprintf( sFormat, dfKnolCurr[1,scCurr1] ), " (", 
+                  sprintf( sFormat, dfKnolCurr[1,scCurr2] ), "; ", 
+                  sprintf( sFormat, dfKnolCurr[1,scCurr3] ), ")", sep="" )
   dfCell <- rbind( dfCell, data.frame( row=iOffsetRow+5, col=iOffsetCol+3, text=sText ))
   
   dfCell <- dfCell %>% arrange(row,col)
@@ -497,13 +502,13 @@ if( bCmdLine ) {
   vsArg <- commandArgs(TRUE)
   vsArgFull <- commandArgs(FALSE)
   
-  options(width=170)
+  options(width=150)
   
   options( warn=2)
   options( error=NULL) # error can't be set to recover when run from cmd line
   
 } else {
-  options(width=170)
+  options(width=150)
   cat("WARNING: INPUTS ARE HARD CODED !!!!!!!!!\n", file=stderr() )
   
   sWD <- file.path(sDirProject,"analyses")
@@ -511,7 +516,7 @@ if( bCmdLine ) {
   if( getwd() != sWD ) stop("Couldn't change working directory")
   
   vsArg <- c(
-    "regression_Male"
+    "All/implicated/survival/adjusted"
   )
 }
 source(file.path(sDirCode,"utilityFunctions.R"))
@@ -539,16 +544,69 @@ dfMapShortLong <- read.csv( sFileMapShortLong )
 #### create list of regression objects ####################################################
 
 sFileRegression <- "lRegression.rds"
-sDirOutput <- sDirRegressionRoot
+sDirOutput <- "."
 
 
-
-fnRep("read all regression objects from file")
-#llRegression <- fnReadListOfRegressionObjectsFromFile(sDirOutputvscRequiredOutcome=vscRequiredOutcome)
-llRegression <- fnReadListOfRegressionObjectsFromFile(sDirOutput)
+fnRep("read all regression objects from file") # 15 mins
+llRegression <- fnReadListOfRegressionObjectsFromFile( sDirRegressionRoot )
 date()
 
 
+
+fnRep("calc stats on follow up time")
+# should have been added to dfGlance rather than calculated post hoc
+ldfFollowUpStat <- lapply( llRegression, 
+                  function(x) {
+                    dfSS <- fnSS( x$dfRegressionData |> select(starts_with("iDaysTo_earliestDiag_"))/365.25, 
+                                  vsFn=c('min','max','mean','sd'), bColVariableId=T)
+                    dfSS$outcome <- x$scOutcome
+                    dfSS$sep <- x$scSep
+                    dfSS$adiposity <- x$scAdiposityLevel
+                    dfSS <- dfSS |> select( outcome,adiposity,sep, everything())
+                    dfSS
+                  })
+date()
+dfFollowUpStat <- do.call( rbind, ldfFollowUpStat)
+rownames(dfFollowUpStat) <- NULL
+dfFollowUpStat$variableId <- NULL
+dfFollowUpStat |> arrange( mean ) %>% filter(mean %in% range(mean))
+
+# another way - faster
+ldfFollowUpStat2 <- lapply( llRegression, 
+                           function(x) {
+                             dfSS <- fnSS( unclass(x$lFit$y[,1,drop=T])/365.25, 
+                                           vsFn=c('mean','median'), bColVariableId=T)
+                             dfSS$outcome <- x$scOutcome
+                             dfSS$sep <- x$scSep
+                             dfSS$adiposity <- x$scAdiposityLevel
+                             dfSS <- dfSS |> select( outcome,adiposity,sep, everything())
+                             dfSS
+                           })
+date()
+dfFollowUpStat2 <- do.call( rbind, ldfFollowUpStat2)
+rownames(dfFollowUpStat2) <- NULL
+dfFollowUpStat2$variableId <- NULL
+dfFollowUpStat2 %>% filter(mean %in% range(mean)) |> arrange( mean )
+dfFollowUpStat2 %>% filter(median %in% range(median)) |> arrange( median )
+
+
+# another way - faster
+ldfFollowUpStat3 <- lapply( llRegression, 
+                            function(x) {
+                              dfSS <- fnSS( unclass(x$lFit$y)[,"status",drop=T], 
+                                            vsFn=c('sum','mean'), bColVariableId=T)
+                              dfSS$outcome <- x$scOutcome
+                              dfSS$sep <- x$scSep
+                              dfSS$adiposity <- x$scAdiposityLevel
+                              dfSS <- dfSS |> select( outcome,adiposity,sep, everything())
+                              dfSS
+                            })
+date()
+dfFollowUpStat3 <- do.call( rbind, ldfFollowUpStat3)
+rownames(dfFollowUpStat3) <- NULL
+dfFollowUpStat3$variableId <- NULL
+dfFollowUpStat3 %>% filter(mean %in% range(mean)) |> arrange( mean )
+dfFollowUpStat3 %>% filter(sum %in% range(sum)) |> arrange( sum )
 
 
 
@@ -984,7 +1042,7 @@ fnStr(dfKnol)
 #### get dfPropHazTest ########################################
 
 sFilePropHazTest <- "dfPropHazTest.csv"
-sPathPropHazTest <- file.path( sDirOutput, sFilePropHazTest )
+sPathPropHazTest <- file.path( sDirRegressionRoot, sFilePropHazTest )
 dfPropHazTest <- NULL
 if( file.exists(sPathPropHazTest)){
   fnRep("read dfPropHazTest info from file -", sPathPropHazTest )
@@ -996,7 +1054,7 @@ if( file.exists(sPathPropHazTest)){
 #### get dfStrobe ########################################
 
 sFileStrobe <- "dfStrobe.csv"
-sPathStrobe <- file.path( sDirOutput, sFileStrobe )
+sPathStrobe <- file.path( sDirRegressionRoot, sFileStrobe )
 dfStrobe <- NULL
 if( file.exists(sPathStrobe)){
   fnRep("read dfStrobe info from file -", sPathStrobe )
@@ -1007,7 +1065,6 @@ if( file.exists(sPathStrobe)){
 
 
 #### write survival analyses results to file ############################################
-
 
 
 # had a problem with p-value columns of the generated spreadsheets being extremely wide eg 100+ units
@@ -1236,7 +1293,6 @@ wb <- fnStyleWorkbook( wb )
 
 fnRep("write knol effects table to file -", sPathKnolCounts )
 wb$save( sPathKnolCounts )
-
 
 
 
