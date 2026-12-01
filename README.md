@@ -192,9 +192,9 @@ All outputs of the procedure above are written into the `analyses` directory und
 
 - baseline dataset type - All = men and women, Male = men only, Female = women only
 - disorder type - implicated = obesity related disorders, neutral = disorders not associated with obesity
-- disorder - the name of the disorder
 - analyses type - survival = Cox regression, logistic = logistic regression
 - covariates type - adjusted = regression adjusted for covariates, unadjusted = regression without covariates
+- disorder - the name of the disorder
 - SEP - the name of the SEP measure
 - adiposity - the name of the adiposity measure
 
